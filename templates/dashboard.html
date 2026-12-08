@@ -154,9 +154,14 @@ h2 {
 <p><strong>Email:</strong> {{user.email}}</p>
 <p><strong>Phone:</strong> {{user.phone}}</p>
 <p><strong>City:</strong> {{user.city}}</p>
-<img src="{{user.profile_image.url}}" alt="Profile Image">
+{% if user.profile_image %}
+        <img src="{{ user.profile_image.url }}"
+             alt="Profile Image"
+             width="120">
+    {% else %}
+        <p>No profile image uploaded.</p>
+    {% endif %}
 </div>
-
 </div>
 </body>
 </html>

@@ -92,4 +92,35 @@ The incident can be marked resolved after the database connection is restored an
 
 ---
 
-**Note:** This is a simulated incident report for learning purposes. Update the investigation findings and actual root cause after performing the exercise. Do not claim a real incident occurred.
+**Note:** This is a simulated incident report for learning purposes. Update the investigation findings and actual root cause after performing the exercise. Do not claim a real incident occurred.git status
+
+## Incident INC-002: Dashboard Profile Image Error
+
+- **Incident Type:** Application Error
+- **Environment:** Local Development
+- **Severity:** Medium
+- **Status:** Resolved
+
+### Issue
+The customer dashboard displayed a Django ValueError:
+
+`The 'profile_image' attribute has no file associated with it.`
+
+### Root Cause
+The dashboard template accessed `user.profile_image.url` without checking whether a profile image existed.
+
+### Troubleshooting
+1. Opened the dashboard template.
+2. Identified the profile image reference.
+3. Added a Django template condition to check whether the image exists.
+4. Displayed a fallback message when no image was uploaded.
+5. Refreshed the dashboard and verified that it loaded.
+
+### Resolution
+Added conditional image rendering using `{% if user.profile_image %}`.
+
+### Result
+Dashboard loaded successfully without the missing-image error.
+
+### Preventive Action
+Check optional file and image fields before accessing their URLs in Django templates.
