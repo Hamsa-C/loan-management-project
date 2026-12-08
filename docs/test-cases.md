@@ -10,10 +10,10 @@
 
 | Test Case ID | Test Scenario | Test Steps | Expected Result | Actual Result | Status |
 |---|---|---|---|---|---|
-| TC-001 | Customer Login | Enter valid username and password, then click Login. | Customer should log in successfully. | Pending | Not Tested |
+| TC-001 | Customer Login | Enter valid username and password, then click Login. | Customer should log in successfully. | Login accepted and redirected to dashboard. Dashboard loaded successfully after fixing the profile image error. | Not Tested |
 | TC-002 | Invalid Login | Enter an incorrect password and click Login. | Application should display an appropriate error. | Pending | Not Tested |
 | TC-003 | Loan Application | Fill in the loan application form and submit it. | Loan application should be submitted successfully. | Pending | Not Tested |
-| TC-004 | EMI Calculation | Enter the loan amount, interest rate and tenure. | EMI should be calculated correctly. | Pending | Not Tested |
+| TC-004 | EMI Calculation | Enter the loan amount, interest rate and tenure. | EMI should be calculated correctly. | Pending | Not Tested |git status
 | TC-005 | Database Health Check | Open `/health/database/` in the browser. | Database status should return Healthy when connected. | Database connected successfully; status returned Healthy. | Pass |
 | TC-006 | Payment History | Open the payment history page for a customer. | Relevant payment records should be displayed. | Pending | Not Tested |
 
