@@ -1,10 +1,11 @@
 # Loan Management System
 
-A Django-based web application for managing customer registration, loan applications, loan approvals, EMI payments, and repayment records. The project includes separate customer and administrator workflows, loan analytics, PDF document generation, and basic application support monitoring.
+A Django-based web application for managing customer registration, loan applications, loan approvals, EMI payments, and repayment records. The project includes separate customer and administrator workflows, loan analytics, PDF document generation, and application support and monitoring features.
 
 ## Features
 
 ### Customer
+
 - Register with personal, contact, address, employment, identity, and bank details.
 - Log in and view a customer dashboard.
 - Submit loan applications with loan type, amount, duration, and purpose.
@@ -17,6 +18,7 @@ A Django-based web application for managing customer registration, loan applicat
 - Use the EMI calculator.
 
 ### Administrator
+
 - Access an administrator login and dashboard.
 - View overall customer and loan counts.
 - View pending, approved, and rejected loan applications.
@@ -24,15 +26,97 @@ A Django-based web application for managing customer registration, loan applicat
 - Calculate EMI during loan approval.
 - View loan analytics, including loan counts and approved amounts.
 
-### Application Support and Monitoring
-- Monitor MySQL database connectivity through a health-check endpoint.
-- Receive JSON responses indicating database health.
-- Record application events and errors using Python logging.
-- Store logs in a rotating log file to help with troubleshooting.
-- Use environment variables for sensitive configuration.
-- Exclude environment files and application logs from Git.
+> **Note:** The application currently uses standard Django views and URL routes. It does not currently expose a documented REST API.
 
-> **Note:** The repository currently implements standard Django views and URL routes. It does not currently expose a documented REST API.
+## Application Support and Monitoring
+
+The project includes practical application support features to help monitor application health and investigate issues.
+
+- **Database Health Check:** Added a database health-check endpoint to verify database connectivity.
+- **Health Status Response:** Returns database connection status in JSON format.
+- **Application Logging:** Configured Python logging to record application events and errors.
+- **Rotating Log Files:** Uses a rotating file handler to manage application log files.
+- **Environment Configuration:** Uses environment variables and `python-dotenv` for configuration.
+- **Issue Investigation:** Used application logs and error messages to identify and resolve a dashboard profile-image issue.
+
+### Database Health Check
+
+**Endpoint:**
+
+```text
+/health/database/
+```
+
+**Example successful response:**
+
+```json
+{
+  "database": "Connected",
+  "status": "Healthy"
+}
+```
+
+**Expected HTTP status:** `200 OK`
+
+### Application Logs
+
+Application logs are stored at:
+
+```text
+logs/application.log
+```
+
+The logs help with monitoring application activity and investigating errors.
+
+## Testing and Troubleshooting
+
+Manual testing was performed to verify important application workflows and identify issues.
+
+### Manual Test Results
+
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC-001 | Valid customer login | Customer should log in and access dashboard | Login successful and dashboard loaded | Pass |
+| TC-002 | Invalid customer login | Application should reject invalid credentials | Invalid credentials message displayed | Pass |
+| TC-003 | Loan application submission | Loan application should be submitted successfully | Application submitted with Pending status | Pass |
+| TC-004 | EMI calculation | EMI should be calculated correctly | Monthly EMI calculated as ₹8,884.88 | Pass |
+| TC-005 | Database health check | Database connection should be healthy | Database Connected; status Healthy | Pass |
+| TC-006 | Payment history | Payment details and receipt should be available | Payment displayed and PDF receipt downloaded | Pass |
+
+### Troubleshooting Activities
+
+**Issue 1: Customer dashboard profile-image error**
+
+- Observed an error when opening the customer dashboard after login.
+- Investigated the error message related to the missing profile image.
+- Identified that the template attempted to access an image URL when no image was uploaded.
+- Added a conditional check to handle customers without profile images.
+- Verified that the dashboard loaded successfully after the fix.
+
+**Issue 2: Database connectivity verification**
+
+- Implemented a database health-check endpoint.
+- Verified the database connection through the endpoint.
+- Checked the JSON response to confirm the database status.
+
+**Issue 3: Payment history and receipt verification**
+
+- Tested EMI payment history.
+- Verified payment amount, payment method, EMI number, and payment status.
+- Downloaded and inspected the generated PDF receipt.
+
+### Incident Documentation
+
+| Incident ID | Issue | Type | Resolution |
+|---|---|---|---|
+| INC-001 | MySQL database connection failure | Simulated practice incident | Documented troubleshooting and database connectivity investigation steps |
+| INC-002 | Customer dashboard profile-image error | Actual development issue | Added conditional image handling and verified dashboard functionality |
+
+### Testing and Support Documents
+
+- [Troubleshooting Guide](docs/troubleshooting-guide.md)
+- [Incident Report](docs/incident-report.md)
+- [Manual Test Cases](docs/test-cases.md)
 
 ## Technology Stack
 
@@ -42,17 +126,17 @@ A Django-based web application for managing customer registration, loan applicat
 | Frontend | HTML5, CSS, JavaScript, Django Templates |
 | Database | MySQL |
 | ORM | Django ORM |
-| PDF generation | ReportLab |
-| Image uploads | Django ImageField, Pillow |
-| Monitoring | Django database health-check endpoint |
-| Logging | Python Logging Module |
-| Configuration | Environment Variables, python-dotenv |
-| Version Control | Git, GitHub |
+| PDF Generation | ReportLab |
+| Image Uploads | Django ImageField, Pillow |
+| Logging | Python Logging |
+| Environment Configuration | python-dotenv |
+| Version Control | Git and GitHub |
 
 ## Project Structure
 
 ```text
 loan-management-project/
+│
 ├── loan_app/
 │   ├── migrations/
 │   ├── monitoring/
@@ -62,42 +146,67 @@ loan-management-project/
 │   ├── urls.py
 │   ├── admin.py
 │   └── tests.py
+│
 ├── loan_project/
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
 │   └── wsgi.py
+│
 ├── templates/
+│   ├── home.html
+│   ├── register.html
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── apply_loan.html
+│   ├── loan_status.html
+│   ├── admin_login.html
+│   ├── admin_dashboard.html
+│   ├── all_loans.html
+│   ├── approve_loan.html
+│   ├── emi_calculator.html
+│   ├── emi_payment.html
+│   ├── pay_emi.html
+│   ├── payment_history.html
+│   ├── emi_status.html
+│   ├── loan_details.html
+│   └── loan_analytics.html
+│
+├── docs/
+│   ├── troubleshooting-guide.md
+│   ├── incident-report.md
+│   └── test-cases.md
+│
+├── logs/
 ├── media/
-├── logs/                  # Ignored by Git
-├── .env                   # Local configuration; not committed
+├── manage.py
 ├── .gitignore
-└── manage.py
+└── README.md
 ```
 
 ## Data Models
 
 The application defines four main Django models:
 
-- **AccountHolder** – stores customer profile, contact, address, identity-document, bank, and employment information.
-- **LoanApplication** – stores the loan type, requested amount, duration, purpose, application date, and status.
-- **LoanApproval** – stores the approved amount, interest rate, EMI, duration, and approval date.
-- **Payment** – stores EMI payment amount, payment method, payment date, and EMI number.
+- **AccountHolder:** Stores customer profile, contact, address, identity-document, bank, and employment information.
+- **LoanApplication:** Stores the loan type, requested amount, duration, purpose, application date, and status.
+- **LoanApproval:** Stores the approved amount, interest rate, EMI, duration, and approval date.
+- **Payment:** Stores EMI payment amount, payment method, payment date, and EMI number.
 
 ## Getting Started
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Hamsa-C/loan-management-project.git
 cd loan-management-project
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create and Activate a Virtual Environment
 
 **Windows**
 
-```bash
+```powershell
 python -m venv venv
 venv\Scripts\activate
 ```
@@ -109,32 +218,14 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 python -m pip install --upgrade pip
 pip install "Django==5.2.9" mysqlclient Pillow reportlab python-dotenv
 ```
 
-### 4. Configure environment variables
-
-Create a `.env` file in the project root, in the same directory as `manage.py`.
-
-Add your own local configuration:
-
-```env
-SECRET_KEY=your_django_secret_key
-DEBUG=True
-DB_NAME=loan_project
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_HOST=localhost
-DB_PORT=3306
-```
-
-Do not upload your `.env` file to GitHub. It contains sensitive configuration values.
-
-### 5. Configure MySQL
+### 4. Configure MySQL
 
 Make sure MySQL Server is installed and running.
 
@@ -144,22 +235,24 @@ Create the database:
 CREATE DATABASE loan_project;
 ```
 
-Ensure the database name and credentials in `.env` match your local MySQL configuration.
+Configure your MySQL database connection and environment variables according to the settings in `loan_project/settings.py`.
 
-### 6. Apply migrations
+Keep sensitive values such as database passwords and Django's `SECRET_KEY` in your local `.env` file. Do not commit `.env` to GitHub.
+
+### 5. Apply Migrations
 
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-### 7. Create an administrator account
+### 6. Create an Administrator Account
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 8. Run the development server
+### 7. Run the Development Server
 
 ```bash
 python manage.py runserver
@@ -171,46 +264,11 @@ Open the application:
 http://127.0.0.1:8000/
 ```
 
-The Django administration site is available at:
+Django administration:
 
 ```text
 http://127.0.0.1:8000/admin/
 ```
-
-## Application Support and Monitoring
-
-### Database Health Check
-
-The project includes a database health-check endpoint to verify MySQL connectivity.
-
-**Endpoint:**
-
-```text
-http://127.0.0.1:8000/health/database/
-```
-
-A successful database check returns a JSON response similar to:
-
-```json
-{
-    "database": "Connected",
-    "status": "Healthy"
-}
-```
-
-If the database check fails, the endpoint returns an unhealthy response with HTTP status code `503`.
-
-### Application Logging
-
-Python logging is configured to record application events and errors.
-
-- Log file: `logs/application.log`
-- Log level: INFO
-- Uses `RotatingFileHandler` to manage log file size.
-- Keeps backup log files for troubleshooting.
-- Records database health-check success and failure messages.
-
-Logs are stored locally and excluded from Git.
 
 ## Main Application Routes
 
@@ -232,18 +290,21 @@ Logs are stored locally and excluded from Git.
 | `/pending-loans/` | View pending applications |
 | `/approved-loans/` | View approved applications |
 | `/loan-analytics/` | View loan analytics |
-| `/health/database/` | Check database connectivity |
+| `/health/database/` | Database health check |
 
 Some routes require an application session or a loan record ID. See `loan_app/urls.py` for the complete route definitions.
 
 ## Important Security Notes
 
-This repository is a learning/demo project and should not be deployed with its current security configuration. Before using real customer information or deploying it:
+This repository is a learning/demo project and should not be deployed with its current security configuration.
+
+Before using real customer information or deploying it:
 
 - Never store customer passwords as plain text. Use Django's authentication system and password hashing.
-- Move the database password and Django secret key to environment variables; rotate any credentials that have been committed.
-- Replace the hard-coded administrator login with Django authentication, permissions, and role-based access control.
-- Add authorization checks to every view that reads or changes a loan, approval, payment, receipt, or certificate. Verify that a customer can access only their own records.
+- Move the database password and Django secret key to environment variables.
+- Rotate any credentials that have previously been committed to source control.
+- Replace hard-coded administrator login logic with Django authentication, permissions, and role-based access control.
+- Add authorization checks to every view that reads or changes a loan, approval, payment, receipt, or certificate.
 - Validate and sanitize uploaded files and user-submitted data.
 - Use `DEBUG = False`, configure `ALLOWED_HOSTS`, HTTPS, secure cookies, and Django's deployment checklist before production use.
 - Do not use real Aadhaar, PAN, bank, or other sensitive personal data in a public demo.
@@ -251,14 +312,16 @@ This repository is a learning/demo project and should not be deployed with its c
 ## Future Improvements
 
 - Add a `requirements.txt` file for reproducible installation.
-- Add automated tests for registration, loan approval, EMI calculations, and payments.
-- Add detailed error tracking and monitoring.
+- Expand automated testing for registration, loan approval, EMI calculations, and payments.
+- Improve application error handling and monitoring.
 - Add pagination, search, and filtering to administrator loan lists.
-- Improve authentication and role-based access control.
 - Add payment gateway integration if actual online payments are required.
+- Improve log monitoring and reporting.
 
 ## Author
 
 **Hamsa C**
 
-GitHub: https://github.com/Hamsa-C
+GitHub: [Hamsa-C](https://github.com/Hamsa-C)
+
+Project Repository: [Loan Management System](https://github.com/Hamsa-C/loan-management-project)
