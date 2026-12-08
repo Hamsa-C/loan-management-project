@@ -4,3 +4,9 @@ db.sqlite3
 media/
 test/
 .env
+# Application logs
+logs/
+*.log
+
+# Environment variables
+.env
