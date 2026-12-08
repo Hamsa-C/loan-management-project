@@ -1,28 +1,36 @@
 # Loan Management System
 
-A Django-based web application for managing customer registration, loan applications, loan approvals, EMI payments, and repayment records. The project includes separate customer and administrator workflows, loan analytics, and PDF document generation.
+A Django-based web application for managing customer registration, loan applications, loan approvals, EMI payments, and repayment records. The project includes separate customer and administrator workflows, loan analytics, PDF document generation, and basic application support monitoring.
 
 ## Features
 
 ### Customer
-- Register with personal, contact, address, employment, identity, and bank details
-- Log in and view a customer dashboard
-- Submit loan applications with loan type, amount, duration, and purpose
-- Track the status of submitted applications
-- View approved loan details and EMI information
-- Make EMI payment entries and view payment history
-- Check paid and remaining EMI counts
-- Download EMI payment receipts in PDF format
-- Download a loan closure certificate after all EMIs are recorded as paid
-- Use the EMI calculator
+- Register with personal, contact, address, employment, identity, and bank details.
+- Log in and view a customer dashboard.
+- Submit loan applications with loan type, amount, duration, and purpose.
+- Track the status of submitted applications.
+- View approved loan details and EMI information.
+- Make EMI payment entries and view payment history.
+- Check paid and remaining EMI counts.
+- Download EMI payment receipts in PDF format.
+- Download a loan closure certificate after all EMIs are recorded as paid.
+- Use the EMI calculator.
 
 ### Administrator
-- Access an administrator login and dashboard
-- View overall customer and loan counts
-- View pending, approved, and rejected loan applications
-- Review loan applications and record approval details
-- Calculate EMI during loan approval
-- View loan analytics, including loan counts and approved amounts
+- Access an administrator login and dashboard.
+- View overall customer and loan counts.
+- View pending, approved, and rejected loan applications.
+- Review loan applications and record approval details.
+- Calculate EMI during loan approval.
+- View loan analytics, including loan counts and approved amounts.
+
+### Application Support and Monitoring
+- Monitor MySQL database connectivity through a health-check endpoint.
+- Receive JSON responses indicating database health.
+- Record application events and errors using Python logging.
+- Store logs in a rotating log file to help with troubleshooting.
+- Use environment variables for sensitive configuration.
+- Exclude environment files and application logs from Git.
 
 > **Note:** The repository currently implements standard Django views and URL routes. It does not currently expose a documented REST API.
 
@@ -35,7 +43,11 @@ A Django-based web application for managing customer registration, loan applicat
 | Database | MySQL |
 | ORM | Django ORM |
 | PDF generation | ReportLab |
-| Image uploads | Django `ImageField` (requires Pillow) |
+| Image uploads | Django ImageField, Pillow |
+| Monitoring | Django database health-check endpoint |
+| Logging | Python Logging Module |
+| Configuration | Environment Variables, python-dotenv |
+| Version Control | Git, GitHub |
 
 ## Project Structure
 
@@ -43,6 +55,8 @@ A Django-based web application for managing customer registration, loan applicat
 loan-management-project/
 ├── loan_app/
 │   ├── migrations/
+│   ├── monitoring/
+│   │   └── health.py
 │   ├── models.py
 │   ├── views.py
 │   ├── urls.py
@@ -53,27 +67,12 @@ loan-management-project/
 │   ├── urls.py
 │   ├── asgi.py
 │   └── wsgi.py
-├── media/
 ├── templates/
-│   ├── home.html
-│   ├── register.html
-│   ├── login.html
-│   ├── dashboard.html
-│   ├── apply_loan.html
-│   ├── loan_status.html
-│   ├── admin_login.html
-│   ├── admin_dashboard.html
-│   ├── all_loans.html
-│   ├── approve_loan.html
-│   ├── emi_calculator.html
-│   ├── emi_payment.html
-│   ├── pay_emi.html
-│   ├── payment_history.html
-│   ├── emi_status.html
-│   ├── loan_details.html
-│   └── loan_analytics.html
-├── manage.py
-└── .gitignore
+├── media/
+├── logs/                  # Ignored by Git
+├── .env                   # Local configuration; not committed
+├── .gitignore
+└── manage.py
 ```
 
 ## Data Models
@@ -114,37 +113,59 @@ source venv/bin/activate
 
 ```bash
 python -m pip install --upgrade pip
-pip install "Django==5.2.9" mysqlclient Pillow reportlab
+pip install "Django==5.2.9" mysqlclient Pillow reportlab python-dotenv
 ```
 
-The repository does not currently include a `requirements.txt` file. The command above lists the main packages indicated by the source code and database configuration.
+### 4. Configure environment variables
 
-### 4. Configure MySQL
+Create a `.env` file in the project root, in the same directory as `manage.py`.
 
-Make sure MySQL Server is installed and running. Create the database:
+Add your own local configuration:
+
+```env
+SECRET_KEY=your_django_secret_key
+DEBUG=True
+DB_NAME=loan_project
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_HOST=localhost
+DB_PORT=3306
+```
+
+Do not upload your `.env` file to GitHub. It contains sensitive configuration values.
+
+### 5. Configure MySQL
+
+Make sure MySQL Server is installed and running.
+
+Create the database:
 
 ```sql
 CREATE DATABASE loan_project;
 ```
 
-The current Django settings use a MySQL database named `loan_project` and a local MySQL server. Before running the application, update `DATABASES` in `loan_project/settings.py` with your own MySQL username and password.
+Ensure the database name and credentials in `.env` match your local MySQL configuration.
 
-For safer configuration, move database credentials and Django's `SECRET_KEY` into environment variables rather than committing them to source control. Do not use the repository's current development settings in production.
-
-### 5. Apply migrations
+### 6. Apply migrations
 
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-### 6. Run the development server
+### 7. Create an administrator account
+
+```bash
+python manage.py createsuperuser
+```
+
+### 8. Run the development server
 
 ```bash
 python manage.py runserver
 ```
 
-Open the application at:
+Open the application:
 
 ```text
 http://127.0.0.1:8000/
@@ -156,11 +177,40 @@ The Django administration site is available at:
 http://127.0.0.1:8000/admin/
 ```
 
-To create a Django admin account:
+## Application Support and Monitoring
 
-```bash
-python manage.py createsuperuser
+### Database Health Check
+
+The project includes a database health-check endpoint to verify MySQL connectivity.
+
+**Endpoint:**
+
+```text
+http://127.0.0.1:8000/health/database/
 ```
+
+A successful database check returns a JSON response similar to:
+
+```json
+{
+    "database": "Connected",
+    "status": "Healthy"
+}
+```
+
+If the database check fails, the endpoint returns an unhealthy response with HTTP status code `503`.
+
+### Application Logging
+
+Python logging is configured to record application events and errors.
+
+- Log file: `logs/application.log`
+- Log level: INFO
+- Uses `RotatingFileHandler` to manage log file size.
+- Keeps backup log files for troubleshooting.
+- Records database health-check success and failure messages.
+
+Logs are stored locally and excluded from Git.
 
 ## Main Application Routes
 
@@ -182,6 +232,7 @@ python manage.py createsuperuser
 | `/pending-loans/` | View pending applications |
 | `/approved-loans/` | View approved applications |
 | `/loan-analytics/` | View loan analytics |
+| `/health/database/` | Check database connectivity |
 
 Some routes require an application session or a loan record ID. See `loan_app/urls.py` for the complete route definitions.
 
@@ -199,15 +250,15 @@ This repository is a learning/demo project and should not be deployed with its c
 
 ## Future Improvements
 
-- Add a `requirements.txt` file for reproducible installation
-- Move secrets and database configuration to environment variables
-- Use Django's built-in authentication and permissions
-- Add form validation and automated tests for registration, loan approval, EMI calculations, and payments
-- Add pagination, search, and filtering to administrator loan lists
-- Add payment gateway integration if actual online payments are required
+- Add a `requirements.txt` file for reproducible installation.
+- Add automated tests for registration, loan approval, EMI calculations, and payments.
+- Add detailed error tracking and monitoring.
+- Add pagination, search, and filtering to administrator loan lists.
+- Improve authentication and role-based access control.
+- Add payment gateway integration if actual online payments are required.
 
 ## Author
 
 **Hamsa C**
 
-GitHub: [Hamsa-C](https://github.com/Hamsa-C)
+GitHub: https://github.com/Hamsa-C

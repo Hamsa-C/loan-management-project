@@ -1,8 +1,9 @@
+from .monitoring.health import database_health
 from django.urls import path
 from . import views
 
 urlpatterns = [
-
+path('health/database/', database_health, name='database_health'),
 path('',views.home,name='home'),
 path('register/',views.register,name='register'),
 path('login/',views.login,name='login'),
