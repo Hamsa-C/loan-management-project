@@ -15,7 +15,7 @@
 | TC-003 | Loan Application | Fill in the loan application form and submit it. | Loan application should be submitted successfully. | Personal loan application for ₹1,00,000 over 12 months was submitted and displayed in Loan Status as Pending. | Pass |
 | TC-004 | EMI Calculation | Enter loan amount, interest rate and tenure. | EMI should be calculated correctly. | Expected and actual EMI matched at ₹8,884.88. | Pass |
 | TC-005 | Database Health Check | Open `/health/database/` in the browser. | Database status should return Healthy when connected. | Database connected successfully; status returned Healthy. | Pass |
-| TC-006 | Payment History | Open the payment history page for a customer. | Relevant payment records should be displayed. | Pending | Not Tested |
+| TC-006 | Payment History | Open payment history for a customer. | Relevant payment records should be displayed. | Payment of ₹8,884.88 via UPI displayed with date and receipt download link. | Pass |
 
 ## Testing Notes
 - Execute each test case in the local development environment.
